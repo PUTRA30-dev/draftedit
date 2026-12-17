@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: draftmotion-studio
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PROXY_URL
+        sync: false

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DRAFTMOTION STUDIO — CapCut & Alight Motion Template Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body class="antialiased selection:bg-[#c6ff33] selection:text-[#07080d]">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#07080d]/85 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#c6ff33] to-[#7c5cff] flex items-center justify-center text-[#07080d] font-black text-sm">DM</div>
+        <div>
+          <span class="font-display font-bold text-sm tracking-tight text-white block leading-none">DRAFTMOTION</span>
+          <span class="text-[10px] font-semibold text-[#c6ff33] tracking-wider">FULL-STACK ENGINE</span>
+        </div>
+      </button>
+      <div class="flex items-center gap-2">
+        <span id="serverStatusPill" class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300">Server Aktif</span>
+        <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-[#7c5cff] hover:bg-[#8d72ff] text-white text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Upload Preset</span>
+          <input id="presetUploadInput" type="file" accept=".xml,.amproj,.zip" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <!-- ==================== HOME / QUEUE VIEW ==================== -->
+    <section id="viewHome" class="space-y-6">
+      <div class="glass-panel rounded-3xl border border-white/10 p-5 sm:p-7 space-y-4">
+        <div class="space-y-1">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#c6ff33]/10 border border-[#c6ff33]/30 text-[#c6ff33] text-[10px] font-bold">
+            CAPCUT · ALIGHT MOTION (.AMPROJ / .XML) · TIKTOK VT
+          </span>
+          <h1 class="font-display font-bold text-xl sm:text-2xl text-white">Bongkar template dari link, ganti foto di browser</h1>
+          <p class="text-xs text-slate-400">Tempel link VT TikTok, link template CapCut, atau link Google Drive `.amproj`/`.xml`. Server akan antrekan, bongkar layer, dan simpan ke perpustakaan.</p>
+        </div>
+
+        <form id="linkQueueForm" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="linkInput" type="url" required placeholder="https://vt.tiktok.com/... atau link CapCut / .amproj / .xml"
+            class="flex-1 px-4 py-3 rounded-2xl bg-[#07080d] border border-white/15 focus:border-[#c6ff33] focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+          <button id="linkSubmitBtn" type="submit"
+            class="px-5 py-3 rounded-2xl bg-[#c6ff33] hover:bg-[#d6ff66] text-[#07080d] font-extrabold text-xs sm:text-sm transition shrink-0 flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Buat Template</span>
+          </button>
+        </form>
+
+        <!-- Live Queue Progress -->
+        <div id="queueStatusBox" class="hidden rounded-2xl bg-black/40 border border-white/10 p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="queueStageText" class="font-semibold text-[#c6ff33]">Memproses antrean...</span>
+            <span id="queuePercentText" class="font-mono text-slate-300">0%</span>
+          </div>
+          <div class="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+            <div id="queueProgressBar" class="h-full bg-gradient-to-r from-[#c6ff33] to-[#7c5cff] transition-all duration-300" style="width: 5%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Server Templates -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+            <span>Template Tersimpan di Server</span>
+            <span id="tplCountBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-[11px] font-mono text-[#c6ff33]">0</span>
+          </h2>
+          <button id="refreshLibraryBtn" type="button" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+          </button>
+        </div>
+        <div id="templateGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDIO EDITOR VIEW (/t/:id) ==================== -->
+    <section id="viewEditor" class="hidden space-y-4">
+      <!-- Editor Top Header -->
+      <div class="glass-panel rounded-2xl border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="backHomeBtn" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h2 id="editorTitle" class="font-display font-bold text-sm text-white truncate">Template</h2>
+            <p id="editorMeta" class="text-[11px] text-slate-400 truncate">—</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="openCapcutBtn" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buka di CapCut
+          </a>
+          <button id="openExportBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-[#c6ff33] hover:bg-[#d6ff66] text-[#07080d] text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export MP4
+          </button>
+        </div>
+      </div>
+
+      <!-- Warning Banner (only shown if VT had no public XML/CapCut zip) -->
+      <div id="editorWarningBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3 text-xs text-amber-200"></div>
+
+      <!-- CapCut-style Vertical Layout: Preview on top, Controls below -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Preview Column -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="stage-wrap">
+            <canvas id="previewCanvas" width="540" height="960" class="w-full h-full block"></canvas>
+            <button id="centerPlayBtn" type="button"
+              class="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/15 transition">
+              <span class="w-14 h-14 rounded-full bg-[#c6ff33] text-[#07080d] flex items-center justify-center shadow-2xl">
+                <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
+              </span>
+            </button>
+          </div>
+
+          <!-- Scrubber Bar -->
+          <div class="glass-panel rounded-2xl border border-white/10 p-3 flex items-center gap-3">
+            <button id="playPauseBtn" type="button" class="w-9 h-9 rounded-xl bg-[#c6ff33] text-[#07080d] flex items-center justify-center shrink-0">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            </button>
+            <input id="timelineScrubber" type="range" min="0" max="15" step="0.05" value="0" class="flex-1" />
+            <span id="timeReadout" class="text-[11px] font-mono text-slate-300 shrink-0">00:00 / 00:15</span>
+          </div>
+        </div>
+
+        <!-- Tabs & Controls Column -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl border border-white/10 p-4 space-y-4">
+          <div class="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/10">
+            <button data-tab="foto" type="button" class="editor-tab py-2 rounded-xl text-xs font-bold bg-[#c6ff33] text-[#07080d]">Foto</button>
+            <button data-tab="teks" type="button" class="editor-tab py-2 rounded-xl text-xs font-bold text-slate-300">Teks</button>
+            <button data-tab="layer" type="button" class="editor-tab py-2 rounded-xl text-xs font-bold text-slate-300">Layer</button>
+            <button data-tab="template" type="button" class="editor-tab py-2 rounded-xl text-xs font-bold text-slate-300">Template</button>
+          </div>
+
+          <!-- Tab: Foto -->
+          <div id="tab-foto" class="tab-panel space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+
+          <!-- Tab: Teks -->
+          <div id="tab-teks" class="tab-panel hidden space-y-3 max-h-[520px] overflow-y-auto pr-1">
+            <button id="addTextLayerBtn" type="button" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 text-xs font-bold text-[#c6ff33]">
+              + Tambah Teks / Lirik Baru
+            </button>
+            <div id="textLayerList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Tab: Layer (Z-Order Inspector) -->
+          <div id="tab-layer" class="tab-panel hidden space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+
+          <!-- Tab: Template Settings -->
+          <div id="tab-template" class="tab-panel hidden space-y-4 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <label class="text-slate-400 font-semibold block">Resolusi Export</label>
+                <select id="resSelect" class="w-full px-3 py-2 rounded-xl bg-[#07080d] border border-white/15 text-white">
+                  <option value="720">720p HD</option>
+                  <option value="1080" selected>1080p Full HD</option>
+                  <option value="1440">2K Ultra HD</option>
+                </select>
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-slate-400 font-semibold block">Frame Rate</label>
+                <select id="fpsSelect" class="w-full px-3 py-2 rounded-xl bg-[#07080d] border border-white/15 text-white">
+                  <option value="30">30 FPS Standar</option>
+                  <option value="60" selected>60 FPS FYP</option>
+                  <option value="90">90 FPS Ultra Smooth</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.03] border border-white/10">
+              <span>HD Sharpen &amp; HDR Boost</span>
+              <input id="hdToggle" type="checkbox" checked class="w-4 h-4 accent-[#c6ff33]" />
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">Audio / Lagu</span>
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#7c5cff] text-white text-[11px] font-bold">
+                  Ganti MP3/MP4
+                  <input id="customAudioInput" type="file" accept="audio/*,video/*" class="hidden" />
+                </label>
+              </div>
+              <p id="audioNameReadout" class="text-[11px] text-slate-400 truncate">—</p>
+            </div>
+            <button id="copyShareLinkBtn" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold">
+              Salin Link Template (/t/...)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden file input for replacing a photo slot -->
+  <input id="slotPhotoInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Crop & Zoom Modal -->
+  <div id="cropModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl border border-white/15 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm text-white">Crop &amp; Posisi Foto</h3>
+        <button id="closeCropModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <label class="block space-y-1">
+          <div class="flex justify-between text-slate-300"><span>Zoom</span><span id="cropZoomVal">1.0x</span></div>
+          <input id="cropZoomSlider" type="range" min="1" max="3" step="0.05" value="1" class="w-full" />
+        </label>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-slate-300"><span>Geser Kiri / Kanan</span><span id="cropXVal">0%</span></div>
+          <input id="cropXSlider" type="range" min="-50" max="50" step="1" value="0" class="w-full" />
+        </label>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-slate-300"><span>Geser Atas / Bawah</span><span id="cropYVal">0%</span></div>
+          <input id="cropYSlider" type="range" min="-50" max="50" step="1" value="0" class="w-full" />
+        </label>
+      </div>
+      <button id="saveCropBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#c6ff33] text-[#07080d] font-extrabold text-xs">Simpan Crop</button>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl border border-white/15 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-white">Export Video HD</h3>
+        <button id="closeExportModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="exportSummaryText" class="text-xs text-slate-300">1080p · 60 FPS · Audio asli ikut terpasang. Biarkan tab terbuka sampai selesai.</p>
+      <div id="exportProgWrap" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs"><span class="text-[#c6ff33] font-semibold">Merender frame...</span><span id="exportPctText" class="font-mono">0%</span></div>
+        <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div id="exportProgBar" class="h-full bg-[#c6ff33]" style="width:0%"></div></div>
+      </div>
+      <a id="exportDownloadBtn" href="#" download class="hidden block w-full text-center py-2.5 rounded-xl bg-[#7c5cff] text-white font-bold text-xs">Unduh Video Lagi</a>
+      <button id="startExportBtn" type="button" class="w-full py-3 rounded-xl bg-[#c6ff33] text-[#07080d] font-extrabold text-xs">Mulai Export Sekarang</button>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+:root {
+  --bg: #07080d;
+  --panel: rgba(16, 19, 30, 0.86);
+  --lime: #c6ff33;
+  --violet: #7c5cff;
+  --cyan: #22d3ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 18% 0%, rgba(124, 92, 255, 0.16), transparent 44%),
+              radial-gradient(circle at 86% 14%, rgba(198, 255, 51, 0.10), transparent 42%),
+              var(--bg);
+  color: #f1f5f9;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.font-display { font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif; }
+
+.glass-panel {
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.stage-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #04050a;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+input[type="range"] {
+  accent-color: #c6ff33;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }

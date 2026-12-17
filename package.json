@@ -1,0 +1,21 @@
+{
+  "name": "draftmotion-studio-fullstack",
+  "version": "2.0.0",
+  "description": "Full-stack CapCut & Alight Motion (.amproj / .xml) template extractor, queue worker, and multi-layer browser editor",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "undici": "^6.21.1"
+  }
+}
